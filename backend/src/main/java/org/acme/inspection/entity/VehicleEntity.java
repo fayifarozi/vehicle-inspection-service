@@ -1,6 +1,6 @@
 package org.acme.inspection.entity;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -8,7 +8,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "vehicles")
-public class VehicleEntity extends PanacheEntity {
+public class VehicleEntity extends PanacheEntityBase {
 
     @Id
     public Long id;
