@@ -268,6 +268,9 @@ public class InspectionService {
 
     private void replaceItems(InspectionEntity entity, List<InspectionItemRequest> incomingItems) {
         entity.items.clear();
+        if (entity.id != null) {
+            inspectionRepository.flush();
+        }
         for (InspectionItemRequest reqItem : incomingItems) {
             InspectionItemEntity itemEntity = new InspectionItemEntity();
             itemEntity.inspection = entity;
