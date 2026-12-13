@@ -43,6 +43,9 @@ public class InspectionService {
     @Inject
     ChecklistConfig checklistConfig;
 
+    @Inject
+    AuditService auditService;
+
     @Transactional
     public InspectionResponse createDraft(CreateInspectionRequest req) {
         if (req == null || req.vehicle_id() == null) {
@@ -78,6 +81,15 @@ public class InspectionService {
         replaceItems(entity, incomingItems);
         inspectionRepository.persist(entity);
         inspectionRepository.flush();
+
+        auditService.record(
+                entity.id,
+                "CREATED",
+                null,
+                entity.status,
+                entity.inspectorName,
+                now,
+                null);
 
         return toResponse(entity);
     }
@@ -125,6 +137,15 @@ public class InspectionService {
         replaceItems(entity, incomingItems);
         inspectionRepository.flush();
 
+        auditService.record(
+                entity.id,
+                "UPDATED",
+                oldStatus,
+                entity.status,
+                entity.inspectorName,
+                now,
+                null);
+
         return toResponse(entity);
     }
 
@@ -168,10 +189,21 @@ public class InspectionService {
         }
 
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        String fromStatus = entity.status;
         entity.status = req.to();
         entity.version = entity.version + 1;
         entity.updatedAt = now;
         inspectionRepository.flush();
+
+        String actor = (req.actor() != null && !req.actor().isBlank()) ? req.actor().trim() : "system";
+        auditService.record(
+                entity.id,
+                "TRANSITION",
+                fromStatus,
+                entity.status,
+                actor,
+                now,
+                req.note());
 
         return toResponse(entity);
     }
