@@ -1,20 +1,20 @@
-FROM eclipse-temurin:21-jdk AS build
+FROM docker.io/library/maven:3.9.16-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
-COPY .mvn/ .mvn/
-
-COPY mvnw pom.xml ./
-
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
+COPY pom.xml ./
+RUN mvn dependency:go-offline -B
 
 COPY src/ src/
+RUN mvn package -DskipTests -B
 
-RUN ./mvnw package -DskipTests -B
-
-FROM eclipse-temurin:21-jre
+FROM docker.io/library/eclipse-temurin:21-jre
 
 WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/target/quarkus-app/ /app/
 
