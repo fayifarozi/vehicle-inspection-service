@@ -1,6 +1,8 @@
 services:
   postgres:
     image: postgres:16-alpine
+    env_file:
+      - ./backend/.env
     container_name: inspection-postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-inspection_db}
@@ -19,6 +21,8 @@ services:
 
   mongodb:
     image: mongo:7
+    env_file:
+      - ./backend/.env
     container_name: inspection-mongodb
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
