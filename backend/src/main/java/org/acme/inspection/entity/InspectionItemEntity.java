@@ -3,6 +3,9 @@ package org.acme.inspection.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,6 +38,7 @@ public class InspectionItemEntity extends PanacheEntityBase {
     @Column
     public String note;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "photo_refs", columnDefinition = "jsonb", nullable = false)
     public List<String> photoRefs = new ArrayList<>();
 
